@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alive demo</title>
+<style>
+:root{--bg:#f3efe7;--ink:#1d1b18;--muted:#6b655c;--card:#fffdf8;--line:#e2dccf;--accent:#e2643c}
+@media (prefers-color-scheme:dark){:root{--bg:#15161b;--ink:#f1ede4;--muted:#a29c90;--card:#1e2027;--line:#2e313a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:880px;margin:0 auto;padding:24px 16px}h1{font-size:26px;margin:0 0 4px}p{color:var(--muted);margin:0 0 16px}
+.stages{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:560px){.stages{grid-template-columns:1fr}}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;text-align:center}
+.stage h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:2px 0 0}
+svg{width:100%;height:auto;display:block}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}button{font:inherit;padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:active{transform:scale(.97)}button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+</style></head><body><main>
+<h1>Alive demo</h1>
+<p>Same character, same moves. Left: stepped keys at 12 fps, no follow-through, no breathing. Right: eased pose-to-pose keys at 60 fps, squash and stretch with volume kept, springs on ears, tail, head and arms, breathing, blinks and idle variants.</p>
+<div class="btns"><button class="primary" data-m="hop">Hop</button><button data-m="cheer">Cheer</button><button data-m="spin">Spin</button><button data-m="pop">Pop</button><button data-m="look">Look</button></div>
+<div class="stages"><div class="stage"><svg id="stiff" viewBox="0 0 300 300"></svg><h2>Stiff</h2></div><div class="stage"><svg id="alive" viewBox="0 0 300 300"></svg><h2>Alive</h2></div></div>
+</main>
+<script src="alive.js"></script>
+<script>
+// An original placeholder creature ("Pip"), drawn with feet at (0,0).
+const PIP = `
+<ellipse class="shadow" cx="150" cy="262" rx="48" ry="8" fill="#000" opacity=".14"/>
+<g class="root"><g class="tail"><path d="M24 -40 C70 -60 78 -110 52 -128 C60 -92 40 -70 20 -62Z" fill="#e2643c"/></g>
+<g class="armL"><path d="M-34 -70 q-22 6 -26 28" stroke="#c94f2b" stroke-width="12" stroke-linecap="round" fill="none"/></g>
+<g class="armR"><path d="M34 -70 q22 6 26 28" stroke="#c94f2b" stroke-width="12" stroke-linecap="round" fill="none"/></g>
+<path d="M-46 -6 C-56 -60 -40 -104 0 -106 C40 -104 56 -60 46 -6 C30 4 -30 4 -46 -6Z" fill="#f08a5d"/>
+<path d="M-24 -10 C-30 -40 -18 -62 0 -62 C18 -62 30 -40 24 -10Z" fill="#fbd3b8"/>
+<g class="head"><g class="earL"><path d="M-30 -150 L-44 -196 L-8 -166Z" fill="#e2643c"/></g><g class="earR"><path d="M30 -150 L44 -196 L8 -166Z" fill="#e2643c"/></g>
+<path d="M-50 -128 C-50 -170 -26 -182 0 -182 C26 -182 50 -170 50 -128 C50 -100 28 -92 0 -92 C-28 -92 -50 -100 -50 -128Z" fill="#f08a5d"/>
+<g class="face"><g class="eyeL"><ellipse cx="-17" cy="-134" rx="6.5" ry="8.5" fill="#1d1b18"/><circle cx="-15" cy="-137" r="2.2" fill="#fff"/></g>
+<g class="eyeR"><ellipse cx="17" cy="-134" rx="6.5" ry="8.5" fill="#1d1b18"/><circle cx="19" cy="-137" r="2.2" fill="#fff"/></g>
+<path d="M-5 -116 q5 5 10 0" stroke="#1d1b18" stroke-width="2.4" fill="none" stroke-linecap="round"/></g></g></g>`;
+function rig(svg){ svg.innerHTML=PIP; const q=s=>svg.querySelector(s); return {root:q('.root'),head:q('.head'),earL:q('.earL'),earR:q('.earR'),tail:q('.tail'),armL:q('.armL'),armR:q('.armR'),face:q('.face'),eyeL:q('.eyeL'),eyeR:q('.eyeR'),shadow:q('.shadow')}; }
+function applier(P){ return S=>{
+  const p=S.parts, gy=255;
+  const K=.62; P.root.setAttribute('transform',`translate(150 ${gy+S.y*K}) scale(${K}) rotate(${S.rot} 0 -90) scale(${S.sx*S.s} ${S.sy*S.s})`);
+  P.head.setAttribute('transform',`translate(${S.look*4} ${(1-S.sy)*30}) rotate(${(p.head||0)*.35} 0 -100)`);
+  P.earL.setAttribute('transform',`rotate(${-(p.ears||0)*.45} -26 -158)`); P.earR.setAttribute('transform',`rotate(${(p.ears||0)*.55} 26 -158)`);
+  P.tail.setAttribute('transform',`rotate(${(p.tail||0)} 22 -48)`);
+  const a=S.arms*-110; P.armL.setAttribute('transform',`rotate(${-a+(p.arms||0)*.8} -34 -70)`); P.armR.setAttribute('transform',`rotate(${a-(p.arms||0)*.7} 34 -70)`);
+  P.face.setAttribute('transform',`translate(${S.look*8} 0)`);
+  const e=1-S.blink*.9; P.eyeL.setAttribute('transform',`translate(0 ${-134*(1-e)}) scale(1 ${e})`); P.eyeR.setAttribute('transform',`translate(0 ${-134*(1-e)}) scale(1 ${e})`);
+  const h=Math.max(.35,1+S.y/220)*.7; P.shadow.setAttribute('transform',`translate(150 262) scale(${h} 1) translate(-150 -262)`); P.shadow.setAttribute('opacity',.14*h);
+};}
+const stiff=Alive.Character({stepped:true,springs:false,breatheAmp:0,idle:false,blinkMin:4,blinkMax:4,apply:applier(rig(document.getElementById('stiff')))});
+const alive=Alive.Character({seed:7,apply:applier(rig(document.getElementById('alive')))});
+stiff.start(); alive.start();
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const m=b.dataset.m; const name=m==='look'?(alive.state._lookBase?'lookBack':'look'):m; stiff.play(name); alive.play(name); alive.blink();});
+// For tools/analyze_motion.py: record a body trace while a move plays.
+window.record=(name,secs=1.4,fps=60)=>{const c=Alive.Character({idle:false}),out=[];c.play(name);for(let i=0;i<secs*fps;i++){const s=c.step(1/fps);out.push({t:+(i/fps).toFixed(4),y:+s.y.toFixed(3),sy:+s.sy.toFixed(4),rot:+s.rot.toFixed(3)});}return out;};
+</script></body></html>

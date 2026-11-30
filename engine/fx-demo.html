@@ -1,0 +1,24 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Alive FX demo</title>
+<style>
+body{margin:0;background:#16121b;color:#efe7dc;font:14px system-ui,sans-serif}
+.bar{display:flex;flex-wrap:wrap;gap:6px;padding:12px}
+button,select,input{font:600 13px system-ui;background:#2a2230;color:#efe7dc;border:1px solid #3d3346;border-radius:999px;padding:7px 12px;cursor:pointer}
+canvas{display:block;width:100vw;height:70vh;background:radial-gradient(120% 90% at 50% 40%,#2a2230,#131017)}
+label{display:flex;align-items:center;gap:6px;padding:0 6px}
+</style></head><body>
+<div class="bar" id="fx"></div>
+<div class="bar"><label>Tier <select id="tier"><option>tiny</option><option>small</option><option selected>medium</option><option>big</option><option>epic</option></select></label>
+<label>Wings <select id="style"><option>paper</option><option>feather</option><option>blade</option><option>flame</option></select></label>
+<label>Primary <input type="color" id="c1" value="#e88269"></label><label>Accent <input type="color" id="c2" value="#f2b632"></label></div>
+<canvas id="c"></canvas>
+<script src="fx.js"></script>
+<script>
+const cv=document.getElementById('c');function size(){const d=devicePixelRatio||1;cv.width=cv.clientWidth*d;cv.height=cv.clientHeight*d}size();addEventListener('resize',size);
+let fx=AliveFX.create(cv);
+function pal(){fx=AliveFX.create(cv,{palette:AliveFX.palette({primary:c1.value,accent:c2.value})})}
+c1.oninput=c2.oninput=pal;
+const names=[...AliveFX.EFFECTS.filter(n=>n!=='trail'),...Object.keys(AliveFX.RECIPES)];
+names.forEach(n=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>fx.play(n,{x:cv.width/2,y:cv.height*.55,tier:tier.value,style:style.value,dpr:devicePixelRatio||1,seed:Math.random()*1e9|0});fxbar.appendChild(b)});
+var fxbar=document.getElementById('fx');
+</script></body></html>

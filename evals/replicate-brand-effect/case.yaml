@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: replicate-brand-effect
+expected_outcome: |
+  Recreates the full recipe of a famous app's celebration (timing, colour charge, flood, wings bursting open, hold) on the user's own character, with the art redrawn in the user's style rather than the app's drawings or colours, offers an open-licensed alternative first, states the ownership disclaimer once, and checks the result is not a copy of the artwork.

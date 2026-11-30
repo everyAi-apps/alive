@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: diagnose-stiff-rive
+expected_outcome: |
+  Identifies stepped/Hold interpolation and 12 fps snapping as the cause and gives concrete Rive editor steps: 60 fps, cubic for pose keys and linear for dense keys (or re-key as fewer poses), anticipation and squash/stretch from a feet pivot, offset follow-through, headroom, and testing in the runtime.

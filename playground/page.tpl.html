@@ -1,0 +1,370 @@
+<title>Alive Playground</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: an animator's desk. Inputs strip, three light-table stages side by side, then the exposure sheet (keys by frame) and exports. */
+:root{
+  --bg:#eef0f3; --sheet:#ffffff; --ink:#17191f; --muted:#5e6472; --line:#d6dae2; --table:#1b1d26; --tableink:#e9e4da;
+  --accent:#d9573b; --accent2:#2f7d74; --peg:#c9ced8; --focus:#2f6fd6;
+  --display:'Bricolage Grotesque',ui-sans-serif,system-ui,sans-serif; --body:'Inter',ui-sans-serif,system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#111318;--sheet:#1a1d24;--ink:#ecebe7;--muted:#a2a7b3;--line:#2c313b;--table:#0b0c10;--tableink:#e9e4da;--accent:#ef7a5c;--accent2:#5fb8ac;--peg:#353b46;--focus:#7aa7ff;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111318;--sheet:#1a1d24;--ink:#ecebe7;--muted:#a2a7b3;--line:#2c313b;--table:#0b0c10;--tableink:#e9e4da;--accent:#ef7a5c;--accent2:#5fb8ac;--peg:#353b46;--focus:#7aa7ff;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--body);padding-block:22px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto;display:grid;gap:18px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px}
+h1{font:700 clamp(1.8rem,4vw,2.6rem)/1 var(--display);letter-spacing:-.02em;margin:0}
+.lede{color:var(--muted);max-width:68ch;margin:6px 0 0}
+.chip{font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:4px 8px}
+.inputs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:980px){.inputs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.inputs{grid-template-columns:1fr}}
+.box{background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:8px;min-width:0}
+.box h2{font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0}
+select,button,input[type=file]::file-selector-button{font:600 13px var(--body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+select{width:100%}
+button{cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+input[type=file]{font:12px var(--body);color:var(--muted);max-width:100%}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.small{font-size:12px;color:var(--muted)}
+.swatches{display:flex;gap:6px;align-items:center}
+input[type=color]{width:34px;height:28px;border:1px solid var(--line);border-radius:6px;background:none;padding:0}
+.stages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:900px){.stages{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.stages{grid-template-columns:1fr}}
+.stage{background:var(--table);border-radius:14px;overflow:hidden;position:relative;aspect-ratio:10/12;max-width:100%}
+.stage .lbl{position:absolute;left:10px;top:9px;font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--tableink);opacity:.85;z-index:3}
+.stage .peg{position:absolute;left:50%;top:8px;transform:translateX(-50%);display:flex;gap:26px;z-index:2}
+.stage .peg i{width:9px;height:9px;border-radius:50%;background:#000;opacity:.35;display:block}
+.stage svg,.stage canvas,.stage video{position:absolute;inset:0;width:100%;height:100%}
+.stage video{object-fit:contain;background:#000}
+.transport{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.transport input[type=range]{width:100%;accent-color:var(--accent)}
+.tc{font:600 13px var(--mono);font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}
+.sliders{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:760px){.sliders{grid-template-columns:1fr 1fr}}
+.sliders label{display:grid;gap:2px;font-size:12px;color:var(--muted)}
+.sliders input{accent-color:var(--accent2)}
+.sliders b{font:600 12px var(--mono);color:var(--ink)}
+.lower{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px}
+@media(max-width:860px){.lower{grid-template-columns:1fr}}
+.xsheet .scroll{overflow:auto;max-height:420px}
+.lower{align-items:start}
+[hidden]{display:none!important}
+thead th{position:sticky;top:0;background:var(--sheet)}
+table{border-collapse:collapse;width:100%;font:12px var(--mono);font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:right;white-space:nowrap}
+th{color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em;font-size:10.5px}
+td.e,th.e{text-align:left}
+tr.now td{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+textarea{width:100%;min-height:140px;font:11.5px/1.45 var(--mono);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;resize:vertical}
+.status{font-size:12.5px;color:var(--accent2);min-height:1.2em}
+.notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:860px){.notes{grid-template-columns:1fr}}
+.notes p{margin:0;font-size:13.5px;color:var(--muted)}
+.notes b{color:var(--ink)}
+@media (prefers-reduced-motion: reduce){.stage{scroll-behavior:auto}}
+</style>
+
+<div class="wrap">
+<header>
+  <div>
+    <h1>Alive Playground</h1>
+    <p class="lede">Bring a motion you like and your own character. The left stage is the reference, the middle is an exact copy of its motion on your character, the right is the improved version with springs, squash that keeps volume, and effects. Everything runs in this page; your video never leaves your device.</p>
+  </div>
+  <span class="chip" id="fpsChip">30 fps · keys</span>
+</header>
+
+<section class="inputs">
+  <div class="box">
+    <h2>1 · Motion</h2>
+    <select id="motionSel" aria-label="Motion">
+      <option value="streak">Streak launch (measured from a recording)</option>
+      <option value="hop">Hop with anticipation</option>
+      <option value="pop">Like pop</option>
+      <option value="video">From my video…</option>
+    </select>
+    <input type="file" id="videoIn" accept="video/*" hidden>
+    <div class="row" id="pickRow" hidden><button id="pickBtn" type="button">Pick subject colour</button><button id="measureBtn" class="primary" type="button">Measure</button></div>
+    <div class="small" id="motionInfo">Numbers only: the recording's motion, not its art.</div>
+  </div>
+  <div class="box">
+    <h2>2 · Character</h2>
+    <select id="charSel" aria-label="Character">
+      <option value="bird">Bird (rigged by auto-rig)</option>
+      <option value="custom">My character (PNG or SVG)…</option>
+    </select>
+    <input type="file" id="charIn" accept="image/png,image/svg+xml,image/webp" hidden>
+    <div class="small" id="charInfo">Parts with pivots get springs: ears, tail, arms, wings, head.</div>
+  </div>
+  <div class="box">
+    <h2>3 · Effect</h2>
+    <select id="fxSel" aria-label="Effect">
+      <option value="big-transform">Big transform (charge, flood, wings, foxfire)</option>
+      <option value="level-up">Level up (ring, stars, confetti)</option>
+      <option value="land">Landing (dust, shockwave)</option>
+      <option value="like">Like (ring, burst)</option>
+      <option value="coin">Coin (sparks, glow)</option>
+      <option value="none">None</option>
+    </select>
+    <div class="row"><label class="small" for="wingStyle">Wings</label><select id="wingStyle" style="width:auto"><option>paper</option><option>feather</option><option>flame</option><option>blade</option></select></div>
+  </div>
+  <div class="box">
+    <h2>4 · Palette & sound</h2>
+    <div class="swatches"><input type="color" id="c1" value="#e88269" aria-label="Primary colour"><input type="color" id="c2" value="#f2b632" aria-label="Accent colour"><span class="small">effect colours</span></div>
+    <div class="row"><button id="soundBtn" type="button" aria-pressed="false">Sound: off</button><span class="small">haptics are in the export</span></div>
+  </div>
+</section>
+
+<section class="stages">
+  <div class="stage" id="stA"><span class="lbl">Reference</span><canvas id="refCanvas"></canvas><video id="refVideo" muted playsinline hidden></video></div>
+  <div class="stage" id="stB"><span class="lbl">Exact copy</span><div class="peg"><i></i><i></i><i></i></div><svg id="svgB" viewBox="0 0 1000 1200"></svg></div>
+  <div class="stage" id="stC"><span class="lbl">Improved</span><canvas id="fxBack"></canvas><svg id="svgC" viewBox="0 0 1000 1200"></svg><canvas id="fxFront"></canvas></div>
+</section>
+
+<section class="transport">
+  <button id="playBtn" class="primary" type="button">Play</button>
+  <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Time">
+  <span class="tc" id="tc">0.00 s · f 0</span>
+</section>
+
+<section class="sliders">
+  <label for="retime">Timing <b id="retimeV">1.00×</b><input type="range" id="retime" min="0.5" max="1.6" step="0.05" value="1"></label>
+  <label for="exag">Squash & stretch <b id="exagV">1.00×</b><input type="range" id="exag" min="0.5" max="1.6" step="0.05" value="1"></label>
+  <label for="spring">Follow-through <b id="springV">1.00×</b><input type="range" id="spring" min="0" max="2" step="0.1" value="1"></label>
+  <label for="cue">Effect at <b id="cueV">auto</b><input type="range" id="cue" min="-1" max="100" step="1" value="-1"></label>
+</section>
+
+<section class="lower">
+  <div class="box xsheet">
+    <h2>Exposure sheet · pose keys</h2>
+    <div class="scroll"><table><thead><tr><th>frame</th><th>sec</th><th>y</th><th>width</th><th>height</th><th class="e">ease into key</th></tr></thead><tbody id="xs"></tbody></table></div>
+    <div class="small" id="fitInfo"></div>
+  </div>
+  <div class="box">
+    <h2>Export</h2>
+    <div class="row"><button type="button" data-exp="keys">Keys (JSON)</button><button type="button" data-exp="css">CSS</button><button type="button" data-exp="lottie">Lottie</button><button type="button" data-exp="rn">React Native</button><button type="button" data-exp="haptics">Haptics</button></div>
+    <textarea id="expOut" readonly aria-label="Export output">Choose a format, then Copy.</textarea>
+    <div class="row"><button id="copyBtn" type="button">Copy</button><span class="status" id="status"></span></div>
+  </div>
+</section>
+
+<section class="notes">
+  <p><b>Exact copy</b> follows the measured motion frame by frame: height, width and position, nothing added.</p>
+  <p><b>Improved</b> keeps the character's volume as it squashes, lets ears, tail and arms lag on springs, adds a settle after landings and a breath in holds, and plays the effect at the strongest moment.</p>
+  <p><b>Copying fairly</b>: motion and timing are yours to reuse; characters and artwork belong to their owners. Use your own character, or one you have a licence for.</p>
+</section>
+</div>
+
+<script>@@FXJS@@</script>
+<script>
+const BIRD_SVG=`@@BIRD@@`, STREAK=@@STREAK@@, SOUNDS=@@SOUNDS@@;
+const $=id=>document.getElementById(id);
+const FPS=30, NS='http://www.w3.org/2000/svg';
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const EASES={linear:[0,0,1,1],inOut:[.42,0,.58,1],out:[.2,.7,.4,1],in:[.55,0,.85,.45],outStrong:[.05,.7,.1,1],inStrong:[.7,0,.84,0],snap:[.3,1.4,.5,1]};
+function bez(p,x){const[x1,y1,x2,y2]=p;if(x<=0)return 0;if(x>=1)return 1;let lo=0,hi=1,t=x;for(let i=0;i<30;i++){t=(lo+hi)/2;const xt=3*x1*t*(1-t)**2+3*x2*t*t*(1-t)+t**3;if(xt<x)lo=t;else hi=t}return 3*y1*t*(1-t)**2+3*y2*t*t*(1-t)+t**3}
+
+/* ---------- motions: arrays of {t,y,sx,sy}; y in 1/1000 of character height, negative = up ---------- */
+function fromStreak(){return STREAK.map(([t,y,sx,sy])=>({t,y,sx,sy}))}
+function synthHop(){const out=[];for(let i=0;i<=54;i++){const t=i/FPS;let y=0,sy=1;
+  if(t<.2){sy=1-.16*Math.sin(t/.2*Math.PI/2)}else if(t<.27){sy=.84+.36*((t-.2)/.07)}
+  else if(t<.97){const u=(t-.27)/.7;y=-620*4*u*(1-u);sy=1.2-.2*Math.min(1,(t-.27)/.2);if(u>.8)sy=1+.12*(u-.8)/.2}
+  else{const k=t-.97;sy=1-.2*Math.exp(-k*9)*Math.cos(k*20)}
+  out.push({t,y,sx:1/Math.sqrt(sy),sy})}return out}
+function synthPop(){const out=[];for(let i=0;i<=24;i++){const t=i/FPS;let s=1;if(t<.08)s=1-.15*(t/.08);else s=1+.25*Math.exp(-(t-.08)*9)*Math.cos((t-.08)*24)-.0;out.push({t,y:0,sx:s,sy:s})}return out}
+
+/* ---------- simplify to pose keys (RDP + ease fit), same as tools/motion_transfer.py ---------- */
+function rdp(p,eps){if(p.length<3)return[0,p.length-1];const[t0,v0]=p[0],[t1,v1]=p[p.length-1];let best=-1,idx=0;
+  for(let i=1;i<p.length-1;i++){const u=(p[i][0]-t0)/((t1-t0)||1),d=Math.abs(p[i][1]-(v0+(v1-v0)*u));if(d>best){best=d;idx=i}}
+  if(best<=eps)return[0,p.length-1];const a=rdp(p.slice(0,idx+1),eps),b=rdp(p.slice(idx),eps);return a.slice(0,-1).concat(b.map(i=>i+idx))}
+function fitEase(seg){const[t0,v0]=seg[0],[t1,v1]=seg[seg.length-1];if(Math.abs(v1-v0)<1e-9||seg.length<3)return['linear',0];let best=null;
+  for(const[n,p]of Object.entries(EASES)){let e=0;for(const[t,v]of seg.slice(1,-1)){const pv=v0+(v1-v0)*bez(p,(t-t0)/(t1-t0));e+=((pv-v)/Math.abs(v1-v0))**2}e=Math.sqrt(e/Math.max(1,seg.length-2));if(!best||e<best[1])best=[n,e]}return best}
+function simplify(tr,tol=.03){const props=['y','sx','sy'],span={};props.forEach(p=>{span[p]=(Math.max(...tr.map(r=>r[p]))-Math.min(...tr.map(r=>r[p])))||1e-9});
+  const keep=new Set([0,tr.length-1]);props.forEach(p=>{if(span[p]<1e-6)return;rdp(tr.map(r=>[r.t,r[p]/span[p]]),tol).forEach(i=>keep.add(i))});
+  const idx=[...keep].sort((a,b)=>a-b),keys=[],errs=[];idx.forEach((i,n)=>{const k={t:tr[i].t,y:tr[i].y,sx:tr[i].sx,sy:tr[i].sy};
+   if(n>0){const a=idx[n-1],mv=props.reduce((m,p)=>Math.abs(tr[i][p]-tr[a][p])/span[p]>Math.abs(tr[i][m]-tr[a][m])/span[m]?p:m,'y');
+    const[nm,er]=fitEase(tr.slice(a,i+1).map(r=>[r.t,r[mv]]));k.ease=nm;k.bezier=EASES[nm];errs.push(er)}keys.push(k)});
+  return{keys,err:errs.length?errs.reduce((a,b)=>a+b)/errs.length:0}}
+
+/* ---------- state ---------- */
+const S={track:fromStreak(),keys:[],src:'sample',t:0,playing:false,retime:1,exag:1,spring:1,cue:-1,sound:false,fx:'big-transform',wing:'paper'};
+function dur(){return S.track[S.track.length-1].t}
+function total(){return dur()*S.retime+ (S.fx==='big-transform'?2.6:1.4)}
+function sampleTrack(t){const T=S.track;t=t/S.retime;if(t<=T[0].t)return T[0];if(t>=T[T.length-1].t)return T[T.length-1];
+  let lo=0,hi=T.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(T[m].t<=t)lo=m;else hi=m}const a=T[lo],b=T[hi],u=(t-a.t)/(b.t-a.t);return{t,y:a.y+(b.y-a.y)*u,sx:a.sx+(b.sx-a.sx)*u,sy:a.sy+(b.sy-a.sy)*u}}
+function autoCue(){ // the strongest moment: the highest point if it rises, else the biggest squash change
+  const T=S.track;let i=0;T.forEach((r,k)=>{if(r.y<T[i].y)i=k});if(T[i].y<-50)return T[i].t*S.retime;
+  let best=0,bi=0;for(let k=1;k<T.length;k++){const d=Math.abs(T[k].sy-T[k-1].sy)+Math.abs(T[k].sx-T[k-1].sx);if(d>best){best=d;bi=k}}return T[bi].t*S.retime}
+function cueT(){return S.cue<0?autoCue():S.cue/100*dur()*S.retime}
+
+/* ---------- characters ---------- */
+const CH={FEET:[500,1110],H:620};
+function mountChar(svgEl,markup){svgEl.innerHTML='';const g=document.createElementNS(NS,'g');g.innerHTML=markup;svgEl.appendChild(g);
+  const outer=document.createElementNS(NS,'g');svgEl.appendChild(outer);outer.appendChild(g);
+  const shadow=document.createElementNS(NS,'ellipse');shadow.setAttribute('cx',CH.FEET[0]);shadow.setAttribute('cy',CH.FEET[1]+6);shadow.setAttribute('rx',170);shadow.setAttribute('ry',22);shadow.setAttribute('fill','rgba(0,0,0,.28)');svgEl.insertBefore(shadow,outer);
+  let bb;try{bb=g.getBBox()}catch(e){bb={x:0,y:0,width:100,height:100}}
+  const k=CH.H/Math.max(1,bb.height),cx=bb.x+bb.width/2,by=bb.y+bb.height;
+  g.setAttribute('transform',`translate(${CH.FEET[0]} ${CH.FEET[1]}) scale(${k}) translate(${-cx} ${-by})`);
+  const parts={};g.querySelectorAll('[data-pivot]').forEach(p=>{const id=(p.id||'').toLowerCase();const [x,y]=p.dataset.pivot.split(',').map(Number);
+    const kind=/ear/.test(id)?'ear':/tail/.test(id)?'tail':/(arm|wing)/.test(id)?'arm':/head/.test(id)?'head':null;if(kind)(parts[kind]=parts[kind]||[]).push({el:p,x,y,side:/r$|right/.test(id)?1:-1,base:p.getAttribute('transform')||''})});
+  return{outer,shadow,parts}}
+let charMarkup=BIRD_SVG,A=null,B=null;
+function mountBoth(){A=mountChar($('svgB'),charMarkup);B=mountChar($('svgC'),charMarkup);resetSprings();draw(S.t,1/60)}
+
+/* ---------- springs (second order: f, z, r) ---------- */
+class Spring{constructor(f,z,r){this.set(f,z,r);this.y=0;this.yd=0;this.xp=0}set(f,z,r){const P=Math.PI;this.k1=z/(P*f);this.k2=1/((2*P*f)**2);this.k3=r*z/(2*P*f)}
+  step(T,x){const xd=(x-this.xp)/T;this.xp=x;const k2=Math.max(this.k2,T*T/2+T*this.k1/2,T*this.k1);this.y+=T*this.yd;this.yd+=T*(x+this.k3*xd-this.y-this.k1*this.yd)/k2;return this.y}}
+let SP={};function resetSprings(){SP={ear:new Spring(3,.35,0),tail:new Spring(1.6,.3,0),arm:new Spring(2.6,.45,.4),head:new Spring(2.4,.55,1),land:new Spring(2.2,.28,0)};lastY=null}
+let lastY=null;
+
+function place(C,y,sx,sy){C.outer.setAttribute('transform',`translate(${CH.FEET[0]} ${CH.FEET[1]+y}) scale(${sx} ${sy}) translate(${-CH.FEET[0]} ${-CH.FEET[1]})`);
+  const lift=Math.min(1,Math.max(0,-y/900));C.shadow.setAttribute('rx',170*(1-.55*lift));C.shadow.setAttribute('opacity',1-.6*lift)}
+function draw(t,dt){
+  const r=sampleTrack(t),yU=r.y/1000*CH.H;
+  place(A,yU,r.sx,r.sy);
+  // improved
+  const sy0=1+(r.sy-1)*S.exag;let sy=sy0;
+  const vy=lastY==null?0:(yU-lastY)/Math.max(dt,1/240);lastY=yU;
+  const landed=SP.land.step(dt,sy0);sy=sy0+(landed-sy0)*0; // reserved
+  const still=Math.abs(vy)<40&&Math.abs(r.sy-1)<.02;
+  if(still&&!reduce)sy*=1+.012*Math.sin(t*2*Math.PI/1.7);
+  const sx=1/Math.sqrt(Math.max(.4,sy))*(1+(r.sx/Math.max(.4,1/Math.sqrt(r.sy))-1)*.25);
+  place(B,yU,sx,sy);
+  const drive=Math.max(-40,Math.min(40,vy*.035))*S.spring;
+  const ang={ear:SP.ear.step(dt,-drive),tail:SP.tail.step(dt,drive*.8)+(reduce?0:Math.sin(t*3.6)*3),arm:SP.arm.step(dt,drive*.7),head:SP.head.step(dt,drive*.25)};
+  for(const[k,list]of Object.entries(B.parts))list.forEach(p=>p.el.setAttribute('transform',`${p.base} rotate(${(ang[k]*(k==='ear'||k==='arm'?p.side*-1:1)).toFixed(2)} ${p.x} ${p.y})`));
+  drawFx(t);drawRef(t);
+  $('scrub').value=Math.round(t/total()*1000);$('tc').textContent=`${t.toFixed(2)} s · f ${Math.round(t*FPS)}`;
+  highlightKey(t/S.retime);
+}
+
+/* ---------- effects on the improved stage ---------- */
+let P=AliveFX.palette({primary:$('c1').value,accent:$('c2').value});
+function fit(cv){const d=Math.min(2,devicePixelRatio||1),w=cv.clientWidth*d,h=cv.clientHeight*d;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}return d}
+function drawFx(t){
+  const back=$('fxBack'),front=$('fxFront');fit(back);fit(front);const bx=back.getContext('2d'),fx=front.getContext('2d');
+  bx.clearRect(0,0,back.width,back.height);fx.clearRect(0,0,front.width,front.height);if(S.fx==='none')return;
+  const recipe=AliveFX.RECIPES[S.fx],c=cueT(),r=sampleTrack(Math.min(t,c)),W=back.width,H=back.height;
+  const cx=W/2,cyBody=(CH.FEET[1]+r.y/1000*CH.H-CH.H*.42)/1200*H,cyFeet=(CH.FEET[1]+r.y/1000*CH.H)/1200*H;
+  const dpr=Math.min(2,devicePixelRatio||1);
+  recipe.forEach(([name,at,extra])=>{const lt=t-(c+at);if(lt<0)return;const o={x:cx,y:name==='smoke'||name==='shockwave'?cyFeet:cyBody,tier:'big',seed:11,style:S.wing,...(extra||{})};
+    if(reduce&&name!=='glow'&&name!=='flood')return;
+    const ctx=(name==='flood'||name==='wings'||name==='charge'||name==='glow')?bx:fx;AliveFX.effects[name](ctx,lt,o,P)});
+}
+
+/* ---------- reference stage: video, or the curve when the motion is a sample ---------- */
+function drawRef(t){const v=$('refVideo');if(S.src==='video'){v.hidden=false;$('refCanvas').hidden=true;if(!S.playing&&Math.abs(v.currentTime-t/S.retime)>.02)v.currentTime=Math.min(v.duration||0,(S.vStart||0)+t/S.retime);return}
+  v.hidden=true;const cv=$('refCanvas');cv.hidden=false;const d=fit(cv),ctx=cv.getContext('2d'),W=cv.width,H=cv.height;ctx.clearRect(0,0,W,H);
+  const T=S.track,D=dur(),pad=28*d,ink=getComputedStyle(document.body).getPropertyValue('--tableink')||'#e9e4da';
+  const minY=Math.min(...T.map(r=>r.y),-1),X=tt=>pad+(W-2*pad)*tt/D;
+  ctx.font=`${11*d}px JetBrains Mono, monospace`;ctx.fillStyle='rgba(233,228,218,.6)';ctx.fillText('height (up) and squash over time',pad,40*d);
+  // grid
+  ctx.strokeStyle='rgba(233,228,218,.12)';ctx.lineWidth=1;for(let s=0;s<=Math.floor(D*2);s++){const x=X(s/2);ctx.beginPath();ctx.moveTo(x,56*d);ctx.lineTo(x,H-pad);ctx.stroke()}
+  const Y1=y=>56*d+(H*.55-56*d)*(y/minY*-1+1),Y2=s=>H*.62+(H*.3)*(1.3-s)/.6;
+  ctx.lineWidth=2.5*d;ctx.strokeStyle='#f2b632';ctx.beginPath();T.forEach((r,i)=>{const x=X(r.t),y=56*d+(H*.5)*(1-r.y/minY);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();
+  ctx.strokeStyle='#5fb8ac';ctx.beginPath();T.forEach((r,i)=>{const x=X(r.t),y=Y2(r.sy);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();
+  ctx.fillStyle='#f2b632';ctx.fillText('height',W-pad-60*d,70*d);ctx.fillStyle='#5fb8ac';ctx.fillText('squash',W-pad-60*d,H*.66);
+  S.keys.forEach(k=>{ctx.fillStyle='rgba(233,228,218,.8)';ctx.beginPath();ctx.arc(X(k.t),56*d+(H*.5)*(1-k.y/minY),3.2*d,0,7);ctx.fill()});
+  const x=X(Math.min(D,t/S.retime));ctx.strokeStyle='#ef7a5c';ctx.lineWidth=2*d;ctx.beginPath();ctx.moveTo(x,50*d);ctx.lineTo(x,H-pad);ctx.stroke();
+  ctx.fillStyle='rgba(233,228,218,.55)';ctx.fillText(`${D.toFixed(2)} s · ${S.keys.length} keys`,pad,H-10*d)}
+
+/* ---------- exposure sheet ---------- */
+function buildSheet(){const{keys,err}=simplify(S.track);S.keys=keys;
+  $('xs').innerHTML=keys.map((k,i)=>`<tr data-t="${k.t}"><td>${Math.round(k.t*FPS)}</td><td>${k.t.toFixed(2)}</td><td>${(-k.y/10).toFixed(1)}%</td><td>${(k.sx*100).toFixed(0)}%</td><td>${(k.sy*100).toFixed(0)}%</td><td class="e">${i?k.ease:'start'}</td></tr>`).join('');
+  $('fitInfo').textContent=`${S.track.length} measured frames became ${keys.length} pose keys (average curve error ${(err*100).toFixed(1)}%). y is the share of the character's height above the ground.`;
+  $('fpsChip').textContent=`${FPS} fps · ${keys.length} keys`;
+  $('cue').max=100;updateLabels()}
+function highlightKey(tt){let cur=null;document.querySelectorAll('#xs tr').forEach(tr=>{if(+tr.dataset.t<=tt+1e-6)cur=tr;tr.classList.remove('now')});if(cur){cur.classList.add('now');const sc=cur.closest('.scroll');if(sc&&S.playing){const top=cur.offsetTop-sc.clientHeight/2;sc.scrollTop=Math.max(0,top)}}}
+
+/* ---------- playback ---------- */
+let raf=0,last=0,cueFired=false;
+function loop(now){const dt=last?Math.min(.05,(now-last)/1000):1/60;last=now;
+  if(S.src==='video'&&S.playing){const v=$('refVideo');S.t=Math.max(0,(v.currentTime-(S.vStart||0))*S.retime);if(v.ended||S.t>=dur()*S.retime){S.t+=dt}}else S.t+=dt;
+  if(S.t>=total()){S.t=0;resetSprings();cueFired=false;if(S.src==='video'){const v=$('refVideo');v.currentTime=S.vStart||0;v.play().catch(()=>{})}}
+  if(!cueFired&&S.t>=cueT()){cueFired=true;playCueSound()}
+  draw(S.t,dt);if(S.playing)raf=requestAnimationFrame(loop)}
+function play(on){S.playing=on;$('playBtn').textContent=on?'Pause':'Play';last=0;const v=$('refVideo');
+  if(on){if(S.src==='video'){v.playbackRate=1/S.retime;v.currentTime=(S.vStart||0)+S.t/S.retime;v.play().catch(()=>{})}cueFired=S.t>cueT();raf=requestAnimationFrame(loop)}else{cancelAnimationFrame(raf);v.pause()}}
+$('playBtn').onclick=()=>play(!S.playing);
+$('scrub').oninput=e=>{play(false);S.t=e.target.value/1000*total();resetSprings();draw(S.t,1/60)};
+
+/* ---------- sound (synthesised by Alive; yours to ship) ---------- */
+const audio={};function snd(n,g=.8){if(!S.sound||!SOUNDS[n])return;const a=new Audio(SOUNDS[n]);a.volume=g;a.play().catch(()=>{})}
+const RECIPE_SOUNDS={'big-transform':[['charge',0],['boom',.52],['paper-flutter',.55],['chime',.6],['sparkle',.65]],'level-up':[['charge',0],['level-up',.35],['sparkle',.45]],
+  'land':[['thud',0]],'like':[['pop',0]],'coin':[['coin',0]],'none':[]};
+function playCueSound(){(RECIPE_SOUNDS[S.fx]||[]).forEach(([n,at])=>setTimeout(()=>snd(n,n==='paper-flutter'||n==='sparkle'?.5:.8),at*1000))}
+$('soundBtn').onclick=e=>{S.sound=!S.sound;e.target.textContent='Sound: '+(S.sound?'on':'off');e.target.setAttribute('aria-pressed',S.sound);if(S.sound)snd('pop',.6)};
+
+/* ---------- controls ---------- */
+function updateLabels(){$('retimeV').textContent=S.retime.toFixed(2)+'×';$('exagV').textContent=S.exag.toFixed(2)+'×';$('springV').textContent=S.spring.toFixed(2)+'×';$('cueV').textContent=S.cue<0?`auto (${cueT().toFixed(2)} s)`:`${cueT().toFixed(2)} s`}
+$('retime').oninput=e=>{S.retime=+e.target.value;updateLabels();draw(S.t,1/60)};
+$('exag').oninput=e=>{S.exag=+e.target.value;updateLabels();draw(S.t,1/60)};
+$('spring').oninput=e=>{S.spring=+e.target.value;updateLabels()};
+$('cue').oninput=e=>{S.cue=+e.target.value;updateLabels();draw(S.t,1/60)};
+$('fxSel').onchange=e=>{S.fx=e.target.value;draw(S.t,1/60)};
+$('wingStyle').onchange=e=>{S.wing=e.target.value;draw(S.t,1/60)};
+$('c1').oninput=$('c2').oninput=()=>{P=AliveFX.palette({primary:$('c1').value,accent:$('c2').value});draw(S.t,1/60)};
+function setMotion(tr,src,info){play(false);S.track=tr;S.src=src;S.t=0;resetSprings();buildSheet();$('motionInfo').textContent=info;draw(0,1/60)}
+$('motionSel').onchange=e=>{const v=e.target.value;$('pickRow').hidden=v!=='video';
+  if(v==='streak')setMotion(fromStreak(),'sample','Numbers only: the recording\'s motion, not its art.');
+  if(v==='hop')setMotion(synthHop(),'sample','A physics hop: squash, launch, arc, land, settle.');
+  if(v==='pop')setMotion(synthPop(),'sample','A tap reaction: shrink, overshoot, settle.');
+  if(v==='video')$('videoIn').click()};
+$('charSel').onchange=e=>{const v=e.target.value;
+  if(v==='bird'){charMarkup=BIRD_SVG;$('charInfo').textContent='This rig came from one picture: parts, pivots and vectors found automatically.';mountBoth()}
+  if(v==='custom')$('charIn').click()};
+$('charIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+  if(f.type==='image/svg+xml'){let txt=await f.text();txt=txt.replace(/<\?xml[^>]*>/,'').replace(/<!DOCTYPE[^>]*>/i,'');const inner=txt.replace(/^[\s\S]*?<svg[^>]*>/i,'').replace(/<\/svg>\s*$/i,'');charMarkup=inner;
+    $('charInfo').textContent=/data-pivot/.test(inner)?'Rig found: parts with pivots get springs.':'No pivots found: the whole character squashes and stretches. Run it through auto-rig for moving parts.'}
+  else{const url=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f)});const im=new Image();im.src=url;await im.decode();
+    charMarkup=`<image href="${url}" x="0" y="0" width="${im.naturalWidth}" height="${im.naturalHeight}"/>`;$('charInfo').textContent='Picture loaded: it squashes and stretches as one piece. Auto-rig splits it into moving parts.'}
+  mountBoth()};
+
+/* ---------- measure your own video, in the browser ---------- */
+let pick=null;
+$('videoIn').onchange=async e=>{const f=e.target.files[0];if(!f){$('motionSel').value='streak';return}const v=$('refVideo');v.src=URL.createObjectURL(f);await new Promise(r=>v.onloadedmetadata=r);
+  S.src='video';S.vStart=0;v.hidden=false;$('refCanvas').hidden=true;v.currentTime=0;$('motionInfo').textContent=`Loaded ${f.name} (${v.duration.toFixed(1)} s). Pick the subject's colour on the reference, or measure moving pixels directly.`;$('pickRow').hidden=false};
+$('pickBtn').onclick=()=>{$('motionInfo').textContent='Click the subject on the reference stage.';$('stA').style.cursor='crosshair';$('stA').onclick=ev=>{
+  const v=$('refVideo'),r=v.getBoundingClientRect(),c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;const x=c.getContext('2d');x.drawImage(v,0,0);
+  const sc=Math.min(r.width/v.videoWidth,r.height/v.videoHeight),ox=(r.width-v.videoWidth*sc)/2,oy=(r.height-v.videoHeight*sc)/2;
+  const px=Math.round((ev.clientX-r.left-ox)/sc),py=Math.round((ev.clientY-r.top-oy)/sc),d=x.getImageData(px,py,1,1).data;pick=[d[0],d[1],d[2]];
+  $('motionInfo').textContent=`Subject colour rgb(${pick.join(', ')}). Now press Measure.`;$('stA').style.cursor='';$('stA').onclick=null}};
+$('measureBtn').onclick=async()=>{const v=$('refVideo');if(!v.src)return;play(false);const n=Math.min(Math.floor(v.duration*FPS),360),W=200,H=Math.round(W*v.videoHeight/v.videoWidth);
+  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});let bg=null;const rows=[];
+  for(let i=0;i<n;i++){v.currentTime=i/FPS;await new Promise(r=>v.onseeked=r);x.drawImage(v,0,0,W,H);const d=x.getImageData(0,0,W,H).data;if(!bg)bg=d.slice();
+    const ys=[],xs=[];for(let p=0,k=0;p<d.length;p+=4,k++){let on;if(pick){on=Math.hypot(d[p]-pick[0],d[p+1]-pick[1],d[p+2]-pick[2])<70}else{on=Math.abs(d[p]-bg[p])+Math.abs(d[p+1]-bg[p+1])+Math.abs(d[p+2]-bg[p+2])>60}
+      if(on){ys.push((k/W)|0);xs.push(k%W)}}
+    if(ys.length<20){rows.push(null)}else{ys.sort((a,b)=>a-b);xs.sort((a,b)=>a-b);const q=(a,f)=>a[Math.floor(f*(a.length-1))];rows.push({bot:q(ys,.98),h:q(ys,.98)-q(ys,.02)+1,w:q(xs,.98)-q(xs,.02)+1})}
+    if(i%10===0)$('motionInfo').textContent=`Measuring frame ${i+1} of ${n}…`}
+  const first=rows.findIndex(r=>r);if(first<0){$('motionInfo').textContent='Could not find the subject. Pick its colour and try again.';return}
+  const r0=rows[first],tr=[];let lastR=r0;for(let i=first;i<n;i++){const r=rows[i]||lastR;lastR=r;tr.push({t:(i-first)/FPS,y:(r.bot-r0.bot)/r0.h*1000,sx:r.w/r0.w,sy:r.h/r0.h})}
+  for(let i=1;i<tr.length-1;i++)['y','sx','sy'].forEach(p=>tr[i][p]=(tr[i-1][p]+tr[i][p]*2+tr[i+1][p])/4);
+  S.vStart=first/FPS;setMotion(tr,'video',`Measured ${tr.length} frames from your video (subject ${pick?'by colour':'by movement'}).`)};
+
+/* ---------- exports ---------- */
+const exp={
+  keys:()=>JSON.stringify({fps:FPS,units:'y: 1/1000 of character height, negative is up; pivot at the feet',keys:S.keys.map(k=>({t:+k.t.toFixed(4),y:+k.y.toFixed(1),sx:+k.sx.toFixed(4),sy:+k.sy.toFixed(4),ease:k.ease||'linear',bezier:k.bezier||[0,0,1,1]}))},null,1),
+  css:()=>{const D=dur()*S.retime,K=S.keys;return`/* height in px of your character */\n.character{--h:240px;transform-origin:50% 100%;animation:alive ${D.toFixed(2)}s both}\n@keyframes alive{\n`+K.map((k,i)=>{const nx=K[i+1];return`  ${(k.t/dur()*100).toFixed(2)}%{transform:translateY(calc(var(--h) * ${(k.y/1000).toFixed(4)})) scale(${k.sx.toFixed(4)},${k.sy.toFixed(4)})${nx?`;animation-timing-function:cubic-bezier(${nx.bezier.join(',')})`:''}}`}).join('\n')+'\n}\n@media (prefers-reduced-motion: reduce){.character{animation:none}}'},
+  lottie:()=>{const fr=FPS,K=S.keys,kf=(f)=>K.map((k,i)=>{const o={t:+(k.t*S.retime*fr).toFixed(2),s:f(k)};if(K[i+1]){const[b1,b2,b3,b4]=K[i+1].bezier;const n=o.s.length;o.o={x:Array(n).fill(b1),y:Array(n).fill(b2)};o.i={x:Array(n).fill(b3),y:Array(n).fill(b4)}}return o});
+    const svg=$('svgB').cloneNode(true);svg.querySelector('ellipse')?.remove();svg.querySelector('g').removeAttribute('transform');svg.setAttribute('xmlns',NS);
+    const data='data:image/svg+xml;base64,'+btoa(unescape(encodeURIComponent(new XMLSerializer().serializeToString(svg))));
+    return JSON.stringify({v:'5.7.4',fr,ip:0,op:Math.ceil(dur()*S.retime*fr)+1,w:1000,h:1200,nm:'alive',ddd:0,assets:[{id:'char',w:1000,h:1200,u:'',p:data,e:1}],
+      layers:[{ddd:0,ind:1,ty:2,nm:'character',refId:'char',sr:1,ip:0,op:Math.ceil(dur()*S.retime*fr)+1,st:0,bm:0,ao:0,
+        ks:{o:{a:0,k:100},r:{a:0,k:0},a:{a:0,k:[CH.FEET[0],CH.FEET[1],0]},p:{a:1,k:kf(k=>[CH.FEET[0],CH.FEET[1]+k.y/1000*CH.H,0])},s:{a:1,k:kf(k=>[k.sx*100,k.sy*100,100])}}}]})},
+  rn:()=>{const K=S.keys,D=dur()*S.retime;return`// Reanimated: apply to an Animated.View wrapping your character (pivot at the feet)\nimport { Easing, withSequence, withTiming } from 'react-native-reanimated';\nconst H = 240; // character height in points\nexport const keys = ${JSON.stringify(K.map(k=>[+(k.t*S.retime).toFixed(4),+k.y.toFixed(1),+k.sx.toFixed(4),+k.sy.toFixed(4),k.bezier||[0,0,1,1]]))};\n// t, y (1/1000 of height, up negative), sx, sy, bezier into the key\nexport function play(y, sx, sy) {\n  const seq = (i) => keys.slice(1).map((k, j) => withTiming(k[i] * (i === 1 ? H / 1000 : 1), { duration: (k[0] - keys[j][0]) * 1000, easing: Easing.bezier(...k[4]) }));\n  y.value = withSequence(...seq(1)); sx.value = withSequence(...seq(2)); sy.value = withSequence(...seq(3));\n}\n// style: { transform: [{ translateY: y.value }, { translateY: H/2 }, { scaleX: sx.value }, { scaleY: sy.value }, { translateY: -H/2 }] }\n// total ${D.toFixed(2)} s; skip on reduced motion (useReducedMotion)`},
+  haptics:()=>{const c=cueT(),map={'big-transform':[['heavy',.52],['success',.7]],'level-up':[['success',.35]],'land':[['medium',0]],'like':[['light',0]],'coin':[['light',0]],'none':[]};
+    const T=S.track;const lands=[];for(let i=2;i<T.length;i++){if(T[i-1].y<-60&&T[i].y>=-5)lands.push(T[i].t*S.retime)}
+    const ev=[...(map[S.fx]||[]).map(([k,a])=>({t:+(c+a).toFixed(3),haptic:k})),...lands.map(t=>({t:+t.toFixed(3),haptic:'medium'}))].sort((a,b)=>a.t-b.t);
+    return`// expo-haptics: fire each at its time from the start of the animation\n${JSON.stringify(ev,null,1)}\n// light = Haptics.impactAsync(Light), medium = impactAsync(Medium), heavy = impactAsync(Heavy), success = notificationAsync(Success)`}};
+let cur='keys';document.querySelectorAll('[data-exp]').forEach(b=>b.onclick=()=>{cur=b.dataset.exp;try{$('expOut').value=exp[cur]()}catch(err){$('expOut').value='Could not build this export: '+err.message}$('status').textContent=''});
+$('copyBtn').onclick=async()=>{const t=$('expOut');try{await navigator.clipboard.writeText(t.value);$('status').textContent='Copied'}catch(e){t.focus();t.select();$('status').textContent='Selected: press Ctrl+C or Cmd+C'}};
+
+/* ---------- start ---------- */
+buildSheet();mountBoth();S.t=cueT()+.9;draw(S.t,1/60);$('expOut').value=exp.keys();
+addEventListener('resize',()=>draw(S.t,1/60));
+</script>

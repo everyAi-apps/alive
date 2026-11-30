@@ -1,0 +1,20 @@
+skeleton.png
+size: 1024,512
+filter: Linear,Linear
+pma: false
+body
+bounds: 2,2,304,269
+head
+bounds: 310,2,212,213
+armR
+bounds: 526,2,106,102
+armL
+bounds: 636,2,106,102
+legL
+bounds: 746,2,52,53
+legR
+bounds: 802,2,52,53
+armL-2
+bounds: 858,2,29,34
+armR-2
+bounds: 891,2,29,34

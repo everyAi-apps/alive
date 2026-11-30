@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: vfx-coin-burst
+expected_outcome: |
+  A self-contained coin.html where collecting a coin has a short build/pop, a burst that peaks fast and dissipates slowly with randomized particles, a score reaction, optional sound hook, light screen feedback scaled to the event, and a reduced-motion version; motion uses eased curves and stays performant.

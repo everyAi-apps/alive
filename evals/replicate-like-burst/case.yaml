@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: replicate-like-burst
+expected_outcome: |
+  A SaveButton.jsx that recreates the structure and timing of the like-burst (press shrink, pop with overshoot, expanding ring that fades, a burst of dots, settle in under ~1 s) using its own bookmark icon and the brand teal/gold, keeping neutral colors generic, with an unsave state, accessibility (aria-pressed, keyboard) and reduced motion.

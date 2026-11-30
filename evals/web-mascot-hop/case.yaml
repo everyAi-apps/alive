@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: web-mascot-hop
+expected_outcome: |
+  A single mascot.html where the hop has anticipation, squash and stretch with volume kept, ears and tail that lag and overshoot, eased (not linear or stepped) motion, a settle, and breathing or blinking when idle; it respects reduced motion.

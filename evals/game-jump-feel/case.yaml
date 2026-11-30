@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: game-jump-feel
+expected_outcome: |
+  Concrete jump-feel fixes with numbers (stronger gravity when falling, coyote time, jump buffering, variable jump height), squash on takeoff and landing with volume kept, stretch in air, landing juice (dust, small shake or hit-stop scaled to fall speed, sound), and a working GDScript snippet.
