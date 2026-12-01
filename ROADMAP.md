@@ -1,6 +1,12 @@
 # Roadmap and ideas
 
-## Next
+## Next (after 1.3)
+- Two-bone IK with contact for legs with knees; pose estimation from live video feeding retarget.py (copy a dance onto any mascot).
+- A small motion-matching controller for app mascots over the DNA library (pick the next segment by app state and current pose).
+- Optional local bridges: AnyTop (non-human text-to-motion), ToonCrafter/LayerInbetween (hard inbetweens), LaMa (clean plates), Depth Anything V2 (depth).
+- Inertialization inside dna.js character.play() so live interrupts never pop.
+
+## Done in 1.3 (was Next)
 - Motion match, part 2: character body motion onto any rig (local pose estimation, proportion-aware retargeting, missing parts like tails and ears follow with drag, face to visemes); match score on pose and timing.
 - Motion match: keep touching or overlapping elements apart (mask tracking); rebuild colour, blur and glow curves; Lottie export of UI sequences.
 - draw/: drawing fundamentals, style recipes as code, render-and-look loop, art_qc (including a generic-AI-look detector).

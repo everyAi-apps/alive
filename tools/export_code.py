@@ -40,7 +40,7 @@ def tracks(rig, pk, bk, scale):
             for k in pk[n]['keys']:
                 s = k.get('s', 1)
                 rows.append({'t': k['t'], 'rot': k.get('rot' if root else 'rot_local', 0), 'x': k.get('x', 0) if root else 0,
-                             'y': k.get('y', 0) if root else 0, 'sx': s, 'sy': s, 'bez': k.get('bezier', (0, 0, 1, 1))})
+                             'y': k.get('y', 0) if root else 0, 'sx': s * k.get('sx', 1), 'sy': s * k.get('sy', 1), 'bez': k.get('bezier', (0, 0, 1, 1))})
         out[n] = rows
     dur = max([r[-1]['t'] for r in out.values() if r] + [0.001])
     return out, dur

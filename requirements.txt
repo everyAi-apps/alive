@@ -3,3 +3,4 @@ Pillow
 opencv-python
 scikit-image
 pytest
+scipy

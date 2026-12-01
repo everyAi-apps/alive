@@ -3,7 +3,7 @@ name: alive-animation
 description: Use for any animation or motion work - characters, mascots, app UI and micro-interactions, website motion and scroll effects, game animation (2D, 3D, procedural), motion graphics and video, film shorts, VFX, kinetic type, animated charts, AI-generated video, AR/VR - or whenever motion looks stiff, choppy, mechanical or lifeless. Gives studio principles, numbers, tools and measurable checks.
 license: MIT
 metadata:
-  version: 1.2.0
+  version: 1.3.0
   author: Everycraft (MIT)
 ---
 
@@ -49,6 +49,15 @@ Read the core rules above, then open the guide for the job:
 | Copy an animation or effect frame by frame onto your own character and colours, then improve it (three modes: full copy for owned/licensed work, same feel with new art for anyone else's, free version first) | `references/replicate.md` |
 | Copy a whole screen's motion (every element, springs, staggers, particles) from a video, rebuild it from fitted curves and get a match score, side-by-side video and deviations list | `references/motion-match.md`, `tools/motion_match.py` |
 | Bring your own character: picture to rig, per-part motion copy, export anywhere | `references/pipeline.md` |
+| Put a motion on ANY body: head-unit travel, feet pinned to the floor, no sliding, limbs bent around the face, missing tails/ears given life; automatic follow-through; pop-free switches between motions | `references/plug-in-any-character.md`, `tools/retarget.py`, `tools/secondary.py`, `tools/inertialize.py` |
+| Turn a clip into an interactive character: beats, synthesised idle loop, dotLottie state machine, hook, Rive plan; expression cuts on the beats; sound + haptics locked to frames from the clip's audio; smear frames | `references/beat-graph.md`, `tools/beats.py`, `tools/expressions.py`, `tools/audio_sync.py`, `tools/smear.py` |
+| Ready-made motion recipes any rig can wear, with an intensity dial (nod -> full celebration) and live playback with gaze | `references/motion-dna.md`, `dna/`, `tools/dna.py`, `engine/dna.js` |
+| Review like a director: onion-skin sheet, 11 craft checks with frames, auto-fix loop, rubric for a vision model | `tools/critic.py`, `references/critique.md` |
+| Hand off and ship: platform-ready motion spec, Lottie slimming + lint, reduced-motion audit and variant | `references/handoff-and-shipping.md`, `tools/motion_spec.py`, `tools/lottie_slim.py`, `tools/reduce_motion.py` |
+| Draw well and check it (silhouette, 40 px, value, palette, plastic look); one animation in 10 styles with each style's motion rule | `references/art/drawing.md`, `tools/art_qc.py`, `references/styles.md`, `tools/stylize.py` |
+| Inbetween drawn frames (4-frame strip -> 8 or 12) | `tools/inbetween.py` |
+| Animate a still photo: move an object, loop water/smoke, breathe, camera parallax | `references/animate-a-photo.md`, `tools/animate_photo.py` |
+| What's new in research and what people complain about | `references/research-2026.md`, `references/pain-points.md` |
 | Ready-made effects (burst, ring, confetti, flood, wings, sparks, smoke, foxfire, charge) and sound/haptics | `engine/fx.js`, `tools/sfx.py`, `references/pipeline.md` |
 | Proven effects and transitions from popular apps and videos | `references/proven-patterns.md` |
 | Something is wrong (stiff, clipping, Rive/Expo/emulator issues) | `references/troubleshooting.md` |

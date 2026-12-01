@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.3.0 (Dec 2026)
+Copy animation, then make it work on any character, interactive and shippable. From the owner's ideas, a Gemini review of 1.2, research into what animators and developers complain about, and the 2025-2026 research radar.
+- Plug in any character: tools/retarget.py (role mapping, head-unit travel, ground pinning, slide removal with the slide carried forward, head clearance, life for missing tails and ears), tools/secondary.py (follow-through as driven damped pendulums), tools/inertialize.py + engine/inertia.js (inertialized, pose-matched switches between motions).
+- Interactive characters: tools/beats.py (beat cuts, take-off/apex/land, seamless idle synthesis, dotLottie 2 state machine, Lottie markers, useBeatGraph.ts, Rive plan), tools/expressions.py (expression atlas from the rig's own eyes, cuts on the beats, added to Lottie), tools/audio_sync.py (onsets, naming, pitch, lock to motion events; our synthesised sounds + Expo/iOS/Android haptics), tools/smear.py + engine/cheats.js (1-2 frame smear multiples).
+- Motion DNA: dna/ (17 art-free recipes), tools/dna.py (apply, sheet, spectrum; intensity, mirror, seed variation), engine/dna.js (same maths live, gaze, reduced motion; matches Python within 0.001).
+- tools/critic.py: onion-skin sheet, 11 craft checks with frame numbers, craft score, --fix loop, rubric for vision-model review.
+- Handoff and shipping: tools/motion_spec.py (spec.html for CSS, iOS, SwiftUI, Android, Compose, Flutter, Reanimated, Framer), tools/lottie_slim.py (refit baked keys: 50 KB -> 18 KB on a test file within 0.4% error; lint for features that fail across players), tools/reduce_motion.py (vestibular/flash/duration audit + gentle variant + platform switch code).
+- Drawing and styles: tools/art_qc.py (silhouette, small sizes, value, palette, plastic look, focus), tools/stylize.py (10 styles with their motion rules), references/art/drawing.md, references/styles.md.
+- tools/inbetween.py (sprite strips and keyframe pairs; shape matching for flat art, occlusion-aware mixing), tools/animate_photo.py (move, flow, breathe, camera parallax).
+- tools/alive_core.py: shared rig sampling, forward kinematics and a PIL renderer; export_lottie/export_code honour sx/sy on parts.
+- references: plug-in-any-character, beat-graph, motion-dna, handoff-and-shipping, styles, art/drawing, animate-a-photo, research-2026, pain-points.
+- Tests: 26 pass (13 new end-to-end tests with ground truth).
+
 ## 1.2.0 (Dec 2026)
 - tools/motion_match.py: copy the motion of a whole screen from a video or screen recording. Tracks every moving element, fits each move with a damped spring (stiffness, damping, mass; Apple duration and bounce) or a cubic-bezier, fits the hidden start of fade-ins and fly-ins, finds staggers and summarises particle systems (count, origin, lifetime, speed, spread, gravity).
 - The proof: rebuilds the sequence from the fitted curves and compares it with the source frame by frame. match.md gives a match score (motion, timing, picture SSIM), per-element path and timing error, every fitted move, and a deviations list of everything not reproduced; compare.mp4 shows source, rebuild and difference side by side.

@@ -80,8 +80,8 @@ def build(rig, parts_keys, body_keys, fps, target_scale, name):
             else:
                 rot = animated(ks, lambda k: [k.get('rot', 0)], fps, 1)
                 pos = animated(ks, lambda k: [px + k.get('x', 0), py + k.get('y', 0), 0], fps, 3)
-            if any(abs(k.get('s', 1) - 1) > 1e-3 for k in ks):
-                scl = animated(ks, lambda k: [k.get('s', 1) * 100] * 2 + [100], fps, 3)
+            if any(abs(k.get('s', 1) - 1) > 1e-3 or abs(k.get('sx', 1) - 1) > 1e-3 or abs(k.get('sy', 1) - 1) > 1e-3 for k in ks):
+                scl = animated(ks, lambda k: [k.get('s', 1) * k.get('sx', 1) * 100, k.get('s', 1) * k.get('sy', 1) * 100, 100], fps, 3)
         if not par and body_keys:
             ks = body_keys
             pos = animated(ks, lambda k: [px + k.get('x', 0) * target_scale, py + k.get('y', 0) * target_scale, 0], fps, 3)
