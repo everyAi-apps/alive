@@ -116,6 +116,8 @@ class Controller:
         for n, q in dst.items():
             for k in PROPS:
                 x0 = self.out[n][k] - q[k]
+                if k == 'rot':
+                    x0 = (x0 + 180) % 360 - 180   # a finished spin (360) is the same pose as 0: don't unwind it
                 v_src = (self.out[n][k] - self.prev[n][k]) * self.fps
                 v_dst = sgn * (q[k] - dprev[n][k]) * self.fps if len(fr) > 1 else 0.0
                 if abs(x0) > 1e-9 or abs(v_src - v_dst) > 1e-9:

@@ -67,7 +67,8 @@
       const dprev = f > 0 ? fr[f - 1] : (fr.length > 1 ? fr[1] : fr[0]), sgn = f > 0 ? 1 : -1;
       off = [];
       for (const n in dst) for (const k of PROPS) {
-        const x0 = out[n][k] - dst[n][k], vs = (out[n][k] - prev[n][k]) * fps;
+        let x0 = out[n][k] - dst[n][k]; if (k === 'rot') x0 = ((x0 + 180) % 360 + 360) % 360 - 180;
+        const vs = (out[n][k] - prev[n][k]) * fps;
         const vd = fr.length > 1 ? sgn * (dst[n][k] - dprev[n][k]) * fps : 0;
         if (Math.abs(x0) > 1e-9 || Math.abs(vs - vd) > 1e-9) off.push([n, k, x0, vs - vd]);
       }

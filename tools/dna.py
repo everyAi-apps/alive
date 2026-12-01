@@ -80,6 +80,16 @@ def dials(recipe, intensity):
             'time': max(0.4, 1 + k.get('time', 0.12) * (i - 1))}
 
 
+def angle_scale(track, angle_dial):
+    """Angles scale with the dial, except full spins: a 360 stays a whole number of turns (1.3 x 360 would
+    end the move tilted 108 degrees), so intensity adds turns only once it rounds to more of them."""
+    end = track[-1][1]
+    if abs(end) >= 359.5 and abs(end) % 360 < 0.5:
+        turns = round(abs(end) / 360)
+        return max(1, round(turns * angle_dial)) / turns
+    return angle_dial
+
+
 def tier(intensity):
     return 'none' if intensity < 0.4 else 'small' if intensity < 0.8 else 'medium' if intensity < 1.15 else 'big'
 
@@ -122,7 +132,7 @@ def apply(recipe, rig, intensity=1.0, direction=1, fps=30, speed=1.0, seed=0):
                     if prop == 'x':
                         v *= direction
                 elif prop in ANGLE:
-                    v = v * d['angle'] * jitter[r] * (0.6 if idx > 1 else 1.0)
+                    v = v * angle_scale(track, d['angle']) * jitter[r] * (0.6 if idx > 1 else 1.0)
                     if r in ('limb', 'leg', 'ear') and side == 'R' and not recipe.get('same_side', False):
                         v = -v  # mirrored pair: both arms go up, not both clockwise
                     if r in ('root', 'head', 'tail'):

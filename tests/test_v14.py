@@ -107,3 +107,15 @@ def test_pose_video_keypoints_to_rig(tmp_path):
     bad['right_knee'] = bad['right_knee'] + [0.1]
     fr = pose_video.from_keypoints(rig, [person(10, 20, 35), bad], smooth=False)
     assert abs(fr[1]['legL']['rot'] - fr[0]['legL']['rot']) < 0.5
+
+
+def test_spins_stay_whole_turns_at_any_intensity():
+    import dna
+    rig = load_json(BIRD)
+    r = dna.load('celebrate/streak')
+    for i, turns in [(0.6, 1), (1.0, 1), (1.3, 1), (1.6, 2)]:
+        fr, _, _, _ = dna.apply(r, rig, intensity=i)
+        assert abs(fr[-1]['body']['rot'] - 360 * turns) < 1e-6
+    js = "const D=require(process.argv[1]+'/engine/dna.js');const fs=require('fs');const rig=JSON.parse(fs.readFileSync(process.argv[2]));" \
+         "const r=JSON.parse(fs.readFileSync(process.argv[1]+'/dna/celebrate/streak.json'));console.log(D.poseAt(r,rig,1,{intensity:1.3}).body.rot)"
+    assert abs(float(subprocess.run(['node', '-e', js, R, BIRD], check=True, capture_output=True, text=True).stdout) - 360) < 1e-6

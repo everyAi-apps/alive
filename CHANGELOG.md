@@ -6,8 +6,9 @@ The rest of the 1.3 roadmap: feet that stay planted, a character that chooses it
 - tools/dna_match.py + engine/matcher.js: motion matching over the DNA library. Every recipe at three intensities on your rig is a database of frames with pose and velocity features; an intent ("celebrate", "feedback/nod_yes", "hop@1.3") picks the clip and the entry frame that best continue the current pose, and the switch is inertialized. Python and JS make the same choices (tested) and agree on the poses within 0.01.
 - engine/dna.js: play() while something is playing is now inertialized ({blend: 0.1} halflife, 0 = hard cut). Test: the jump at an interrupt is under a quarter of a hard cut's. ch.pose exposes the live pose.
 - tools/pose_video.py: keypoints (MediaPipe on this computer, or any estimator's JSON) to torso, head, arm and leg angles on your rig, root travel scaled to the rig, One Euro smoothing, low-visibility frames hold. Tested against synthetic performers with known angles.
+- Fix: full spins in DNA recipes stay whole turns at any intensity (celebrate/streak at 1.3 used to end tilted 108 degrees); dna.py and dna.js agree.
 - references/bridges.md: optional local bridges (MediaPipe, RTMPose, AnyTop, ToonCrafter/LayerInbetween, LaMa, Depth Anything) with where each plugs in and licence notes.
-- Tests: 31 pass (5 new).
+- Tests: 32 pass (6 new).
 
 ## 1.3.0 (Dec 2026)
 Copy animation, then make it work on any character, interactive and shippable. From the owner's ideas, a Gemini review of 1.2, research into what animators and developers complain about, and the 2025-2026 research radar.

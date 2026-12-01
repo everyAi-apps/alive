@@ -45,6 +45,12 @@
     const k = recipe.intensity || {};
     return { travel: Math.pow(i, k.travel ?? 1.2), angle: Math.pow(i, k.angle ?? 0.9), squash: Math.pow(i, k.squash ?? 0.6), time: Math.max(0.4, 1 + (k.time ?? 0.12) * (i - 1)) };
   }
+  // full spins stay whole turns (1.3 x 360 would end tilted); intensity adds turns once it rounds to more
+  function angleScale(tr, a) {
+    const end = tr[tr.length - 1][1];
+    if (Math.abs(end) >= 359.5 && Math.abs(end) % 360 < 0.5) { const n = Math.round(Math.abs(end) / 360); return Math.max(1, Math.round(n * a)) / n; }
+    return a;
+  }
   function tier(i) { return i < 0.4 ? 'none' : i < 0.8 ? 'small' : i < 1.15 ? 'medium' : 'big'; }
 
   /** Pose of every part at progress u (0..1) - pure, also usable with your own renderer. */
@@ -63,7 +69,7 @@
         let v = track(tr[prop], Math.max(0, u - (r.idx - 1) * 0.04));
         if (TRAVEL[prop]) { v *= hu * d.travel * (prop === 'x' ? dir : 1); if (reduce) v *= 0.12; }
         else if (prop === 'rot') {
-          v *= d.angle * (r.idx > 1 ? 0.6 : 1);
+          v *= angleScale(tr[prop], d.angle) * (r.idx > 1 ? 0.6 : 1);
           if ((rl === 'limb' || rl === 'leg' || rl === 'ear') && side === 'R' && !recipe.same_side) v = -v;
           if (rl === 'root' || rl === 'head' || rl === 'tail') v *= dir;
           if (reduce) v = rl === 'root' && Math.abs(v) > 30 ? 0 : v * 0.5;
@@ -91,7 +97,8 @@
       if (!hl) return;
       for (const n in newPose) for (const k of PR) {
         const a = (out[n] || REST)[k], b = newPose[n][k], va = ((out[n] || REST)[k] - (prevOut[n] || out[n] || REST)[k]) * 60;
-        if (Math.abs(a - b) > 1e-6 || Math.abs(va - newVel[n][k]) > 1e-6) off.push([n, k, a - b, va - newVel[n][k]]);
+        let x0 = a - b; if (k === 'rot') x0 = ((x0 + 180) % 360 + 360) % 360 - 180; // a finished spin is not unwound
+        if (Math.abs(x0) > 1e-6 || Math.abs(va - newVel[n][k]) > 1e-6) off.push([n, k, x0, va - newVel[n][k]]);
       }
     }
     function apply(pose) {
