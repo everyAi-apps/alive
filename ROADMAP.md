@@ -1,6 +1,11 @@
 # Roadmap and ideas
 
 ## Next
+- Motion match, part 2: character body motion onto any rig (local pose estimation, proportion-aware retargeting, missing parts like tails and ears follow with drag, face to visemes); match score on pose and timing.
+- Motion match: keep touching or overlapping elements apart (mask tracking); rebuild colour, blur and glow curves; Lottie export of UI sequences.
+- draw/: drawing fundamentals, style recipes as code, render-and-look loop, art_qc (including a generic-AI-look detector).
+- Style library: each style's look AND motion as four dials (shape, colour, line, texture) plus a motion recipe; style filters in code; montage builder.
+- Animate a still picture: cut out, inpaint, move along a path; depth parallax; cinemagraph loops; subtle life for people. All local.
 - A GIF/MP4 of `engine/demo.html` (stiff vs alive) for the README.
 - An original example Rive file (our own character) showing layers, blinks, idle variants and a tier-2 power-up, MIT/CC BY.
 - Port `engine/alive.js` to Reanimated (React Native) and to a Godot/Unity script.

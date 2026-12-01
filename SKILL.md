@@ -3,7 +3,7 @@ name: alive-animation
 description: Use for any animation or motion work - characters, mascots, app UI and micro-interactions, website motion and scroll effects, game animation (2D, 3D, procedural), motion graphics and video, film shorts, VFX, kinetic type, animated charts, AI-generated video, AR/VR - or whenever motion looks stiff, choppy, mechanical or lifeless. Gives studio principles, numbers, tools and measurable checks.
 license: MIT
 metadata:
-  version: 1.1.0
+  version: 1.2.0
   author: Everycraft (MIT)
 ---
 
@@ -47,6 +47,7 @@ Read the core rules above, then open the guide for the job:
 | Drawing new art that matches an existing style; style locks | `references/art/style-lock.md` |
 | Turning art into rig-ready vectors with physics-ready parts | `references/art/vector-craft.md` |
 | Copy an animation or effect frame by frame onto your own character and colours, then improve it (three modes: full copy for owned/licensed work, same feel with new art for anyone else's, free version first) | `references/replicate.md` |
+| Copy a whole screen's motion (every element, springs, staggers, particles) from a video, rebuild it from fitted curves and get a match score, side-by-side video and deviations list | `references/motion-match.md`, `tools/motion_match.py` |
 | Bring your own character: picture to rig, per-part motion copy, export anywhere | `references/pipeline.md` |
 | Ready-made effects (burst, ring, confetti, flood, wings, sparks, smoke, foxfire, charge) and sound/haptics | `engine/fx.js`, `tools/sfx.py`, `references/pipeline.md` |
 | Proven effects and transitions from popular apps and videos | `references/proven-patterns.md` |

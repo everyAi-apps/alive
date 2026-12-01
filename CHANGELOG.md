@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0 (Dec 2026)
+- tools/motion_match.py: copy the motion of a whole screen from a video or screen recording. Tracks every moving element, fits each move with a damped spring (stiffness, damping, mass; Apple duration and bounce) or a cubic-bezier, fits the hidden start of fade-ins and fly-ins, finds staggers and summarises particle systems (count, origin, lifetime, speed, spread, gravity).
+- The proof: rebuilds the sequence from the fitted curves and compares it with the source frame by frame. match.md gives a match score (motion, timing, picture SSIM), per-element path and timing error, every fitted move, and a deviations list of everything not reproduced; compare.mp4 shows source, rebuild and difference side by side.
+- Character-free motion file (motion.json) with three looks: boxes (motion only), source (owned footage), sprites (your art, via retarget). Exports motion.css (springs as linear() samples) and motion.reanimated.ts (withSpring / withTiming).
+- A notice on every run (NOTICE.txt and match.md): motion is rebuilt as your own; the source's art belongs to its owners; recordings only, nothing uploaded.
+- references/motion-match.md. Ground-truth test: springs k 300/c 20 recovered within 3%, k 400/c 16 within 3%, gravity within 1%, stagger within one frame, match score 95. Tests: 13 pass.
+
 
 ## 1.1.0 public (Nov 2026)
 - First public release under MIT. Brand studies kept as measurements in our own words; a private mascot's art is not included (the bird example is the demo).

@@ -15,7 +15,7 @@ It came from one problem: an agent-built mascot looked stiff and mechanical next
 | `references/` | Principles with numbers; timing and size tables; power-up and transformation patterns; acting; idles; springs; juice; platform motion systems; game feel; style and frame rate; accessibility; Rive workflow; lessons from the big studios; open-source films and tools; critique checklist; sources |
 | `engine/alive.js` | Tiny dependency-free motion engine: bezier easing, pose-to-pose moves, volume-keeping squash/stretch, second-order springs, breathing, blinks, idle scheduler |
 | `engine/demo.html` | Same character side by side: stiff vs alive |
-| `tools/` | `analyze_motion.py` flags stepped motion, dead holds, missing anticipation, missing squash and clipping; `capture_rive.mjs` renders a Rive trigger to frames; `strip.py` makes before/after strips; `springs.py` converts Apple, physics and f/z springs; `motion_transfer.py` copies motion frame by frame; `palette_map.py` recolours by role; `style_profile.py` measures a look; `originality_check.py` checks a rebuild isn't a copy of the artwork |
+| `tools/` | `analyze_motion.py` flags stepped motion, dead holds, missing anticipation, missing squash and clipping; `capture_rive.mjs` renders a Rive trigger to frames; `strip.py` makes before/after strips; `springs.py` converts Apple, physics and f/z springs; `motion_transfer.py` copies motion frame by frame; `palette_map.py` recolours by role; `style_profile.py` measures a look; `originality_check.py` checks a rebuild isn't a copy of the artwork; `motion_match.py` copies a whole screen's motion with springs, staggers and particles and proves the match |
 | `examples/bird/` | A character rigged from one picture, its flap copied part by part, exported to Lottie, web, React Native and Godot |
 | `playground/` | One page to try it: a motion (sample or your video) on your character, exact and improved, with effects and exports |
 | `engine/fx.js` | Effects kit: bursts, rings, confetti, floods, wings, sparks, smoke, foxfire; tiers by rarity; reduced motion |
@@ -25,6 +25,7 @@ It came from one problem: an agent-built mascot looked stiff and mechanical next
 
 ## Use it
 
+- **Copy a whole animation and prove it:** `python3 tools/motion_match.py extract clip.mp4 --fps 60 --out mm/` measures every moving element (springs, beziers, staggers, particles), rebuilds it from the fitted curves and writes a match score, a side-by-side video and every deviation. Then put the motion on your own art with `retarget`. See `references/motion-match.md`.
 - **Bring your own character:** `python3 tools/auto_rig.py me.png --out rig/`, then `tools/track_parts.py` or `tools/motion_transfer.py` on a reference, then `tools/export_lottie.py` / `tools/export_code.py`. See `references/pipeline.md`.
 
 - **As an agent skill:** copy the folder into your agent's skills directory (for Claude: a folder with `SKILL.md` at the top). The agent reads `SKILL.md` and opens references as needed.

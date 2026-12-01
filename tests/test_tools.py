@@ -200,3 +200,56 @@ def test_clean_reference_finds_the_loop(tmp_path):
     assert 25 in rep['cuts_at_frames'] and rep['kept'] == [25, 60]
     out = np.asarray(Image.open(sorted((tmp_path / 'c').glob('f_*.png'))[0]))
     assert out[160:170, 20:30].mean() < 120, 'UI box painted out'
+
+
+# ---------- motion match ----------
+def make_ui_clip(out, fps=60, dur=1.6, W=480, H=380):
+    """Known motion: 3 cards rise on a spring (k=300, c=20), 80 ms stagger, ease-out fade; a circle pops
+    on a bouncy spring (k=400, c=16); a 14-dot burst with gravity 400 px/s2."""
+    from PIL import ImageDraw
+    from motion_match import spring_eval, bez_eval
+    os.makedirs(out, exist_ok=True)
+    w1, z1 = math.sqrt(300), 20 / (2 * math.sqrt(300)); w2, z2 = math.sqrt(400), 16 / (2 * math.sqrt(400))
+    rng = np.random.default_rng(3)
+    parts = [(rng.uniform(20, 160), rng.normal(260, 30)) for _ in range(14)]
+    for i in range(int(dur * fps)):
+        t = i / fps
+        im = Image.new('RGB', (W, H), 'white'); d = ImageDraw.Draw(im, 'RGBA')
+        for j in range(3):
+            t0 = 0.1 + j * 0.08
+            if t >= t0:
+                y = 80 + j * 100 + 30 * (1 - float(spring_eval(w1, z1, t - t0)))
+                a = float(bez_eval((.2, .7, .4, 1), min(1, (t - t0) / 0.25)))
+                d.rounded_rectangle([40, y - 28, 200, y + 28], radius=10, fill=(58, 109, 240, int(255 * a)))
+        if t >= 0.6:
+            r = 40 * (0.4 + 0.6 * float(spring_eval(w2, z2, t - 0.6)))
+            d.ellipse([340 - r, 150 - r, 340 + r, 150 + r], fill=(240, 110, 90, 255))
+        if 0.9 <= t <= 1.4:
+            tt = t - 0.9
+            for ang, sp in parts:
+                x = 340 + math.cos(math.radians(ang)) * sp * tt; y = 150 - math.sin(math.radians(ang)) * sp * tt + 200 * tt * tt
+                if math.hypot(x - 340, y - 150) > 48:
+                    d.ellipse([x - 4, y - 4, x + 4, y + 4], fill=(250, 190, 40, 255))
+        im.save(os.path.join(out, f'f_{i:04d}.png'))
+
+
+def test_motion_match_recovers_springs_stagger_and_proves_it(tmp_path):
+    clip = tmp_path / 'clip'; make_ui_clip(str(clip))
+    out = tmp_path / 'mm'
+    run(os.path.join(T, 'motion_match.py'), 'extract', str(clip), '--fps', '60', '--width', '0', '--out', str(out), '--no-video')
+    m = json.load(open(out / 'motion.json'))
+    cards = [e for e in m['elements'] if e['role'] == 'element' and any(mv['prop'] == 'y' and mv['model'] == 'spring' for mv in e['moves'])]
+    assert len(cards) >= 2
+    for e in cards:
+        mv = next(mv for mv in e['moves'] if mv['prop'] == 'y')
+        assert abs(mv['stiffness'] - 300) / 300 < 0.12 and abs(mv['damping'] - 20) / 20 < 0.12
+    pop = [mv for e in m['elements'] for mv in e['moves'] if mv['prop'] == 'sx' and mv['model'] == 'spring' and mv['overshoot'] > 0.15]
+    assert pop and abs(pop[0]['stiffness'] - 400) / 400 < 0.12 and abs(pop[0]['damping'] - 16) / 16 < 0.15
+    st = [s for s in m['staggers'] if s['prop'] in ('y', 'opacity')]
+    assert st and any(abs(s['delay'] - 0.08) < 0.02 for s in st)
+    assert m['particles'] and abs(m['particles']['gravity_px_s2'] - 400) < 60
+    md = open(out / 'match.md').read()
+    score = int(md.split('**Match score: ')[1].split(' ')[0])
+    assert score >= 85 and '## Deviations' in md and 'not liable' in md
+    assert os.path.exists(out / 'NOTICE.txt') and 'withSpring' in open(out / 'motion.reanimated.ts').read()
+    assert '@keyframes' in open(out / 'motion.css').read()
