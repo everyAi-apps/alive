@@ -1,10 +1,16 @@
 # Roadmap and ideas
 
-## Next (after 1.3)
-- Two-bone IK with contact for legs with knees; pose estimation from live video feeding retarget.py (copy a dance onto any mascot).
-- A small motion-matching controller for app mascots over the DNA library (pick the next segment by app state and current pose).
-- Optional local bridges: AnyTop (non-human text-to-motion), ToonCrafter/LayerInbetween (hard inbetweens), LaMa (clean plates), Depth Anything V2 (depth).
-- Inertialization inside dna.js character.play() so live interrupts never pop.
+## Next (after 1.4)
+- Hand IK (reach a button, hold a cup) with the same solver; contact for hands on walls and ledges.
+- Matcher features from app state (streak, time of day, last reaction) so the database picks by context, not only by intent.
+- Live camera puppet in the browser (MediaPipe Tasks for web + matcher.js + dna.js).
+- Learned inbetweening bridge with an automatic accept/redo loop driven by art_qc.py.
+
+## Done in 1.4 (was Next)
+- Two-bone IK with contact for legs with knees (tools/ik.py); pose estimation from video feeding any rig (tools/pose_video.py).
+- Motion-matching controller over the DNA library (tools/dna_match.py, engine/matcher.js).
+- Optional local bridges documented (references/bridges.md).
+- Inertialization inside dna.js character.play().
 
 ## Done in 1.3 (was Next)
 - Motion match, part 2: character body motion onto any rig (local pose estimation, proportion-aware retargeting, missing parts like tails and ears follow with drag, face to visemes); match score on pose and timing.

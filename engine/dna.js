@@ -12,6 +12,9 @@
  *   const ch = AliveDNA.character(svgRoot, rig)        // rig = rig.json (parts, pivots, parents)
  *   ch.play(recipe, { intensity: 0.7, dir: 1 }).then(() => ...)
  *   ch.lookAt(x, y)                                     // artboard coordinates, or null to stop
+ * Interrupts are inertialized (1.4): play() while another recipe is running (or settling) starts
+ * the new one at once and the old-minus-new difference in pose and velocity dies away on a
+ * critically damped spring ({ blend: 0.1 } = halflife in seconds, 0 = hard cut). No pop.
  * Parts are found as elements with id = part name (tools/export_code.py --target web writes them).
  */
 (function (root) {
@@ -72,12 +75,25 @@
     return out;
   }
 
+  function AliveDecay(x0, v0, hl, t) { const y = 4 * Math.LN2 / Math.max(1e-4, hl) / 2; return Math.exp(-y * t) * (x0 + (v0 + x0 * y) * t); }
+
   function character(svg, rig, opts = {}) {
     const els = {}, pivots = {};
     for (const p of rig.parts) { els[p.name] = svg.querySelector('#' + CSS.escape(p.name)); pivots[p.name] = p.pivot; }
     const reduce = () => opts.reduce ?? (root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches);
-    let gaze = null, gazeRot = 0, gazeVel = 0, current = null, raf = 0;
+    let gaze = null, gazeRot = 0, gazeVel = 0, current = null, raf = 0, lastT = 0;
     const base = {};
+    const REST = { x: 0, y: 0, rot: 0, s: 1, sx: 1, sy: 1 }, PR = ['x', 'y', 'rot', 's', 'sx', 'sy'];
+    let out = {}, prevOut = {}, off = [], offT = 0, offHL = 0.1;
+    const full = pose => { const o = {}; for (const p of rig.parts) o[p.name] = { ...REST, ...(pose[p.name] || {}) }; return o; };
+    function blendFrom(newPose, newVel, hl) {
+      off = []; offT = 0; offHL = hl;
+      if (!hl) return;
+      for (const n in newPose) for (const k of PR) {
+        const a = (out[n] || REST)[k], b = newPose[n][k], va = ((out[n] || REST)[k] - (prevOut[n] || out[n] || REST)[k]) * 60;
+        if (Math.abs(a - b) > 1e-6 || Math.abs(va - newVel[n][k]) > 1e-6) off.push([n, k, a - b, va - newVel[n][k]]);
+      }
+    }
     function apply(pose) {
       for (const n in els) {
         const el = els[n]; if (!el) continue;
@@ -103,6 +119,14 @@
         pose = poseAt(current.recipe, rig, u, { ...current.opts, reduce: reduce() });
         if (u >= 1) { const done = current.done; current = null; done(); }
       }
+      pose = full(pose);
+      const dt = lastT ? Math.min(0.1, (now - lastT) / 1000) : 1 / 60; lastT = now;
+      if (off.length) {
+        offT += dt;
+        for (const [n, k, x0, v0] of off) pose[n][k] += AliveDecay(x0, v0, offHL, offT);
+        if (offT > offHL * 6) off = [];
+      }
+      prevOut = out; out = pose;
       apply(pose);
       raf = root.requestAnimationFrame(tick);
     }
@@ -111,12 +135,17 @@
       play(recipe, o = {}) {
         const i = o.intensity ?? 1, d = dials(recipe, i);
         const dur = recipe.duration * d.time / (o.speed ?? 1) * 1000;
+        const p0 = full(poseAt(recipe, rig, 0, { ...o, reduce: reduce() })), p1 = full(poseAt(recipe, rig, Math.min(1, 1000 / 60 / dur), { ...o, reduce: reduce() }));
+        const v0 = {}; for (const n in p0) { v0[n] = {}; for (const k of PR) v0[n][k] = (p1[n][k] - p0[n][k]) * 60; }
+        if (current) { const done = current.done; current = null; done(); }
+        blendFrom(p0, v0, o.blend ?? 0.1);
         return new Promise(res => { current = { recipe, opts: o, t0: performance.now(), dur, done: res }; if (o.onCue) for (const c of recipe.cues || []) if (i >= (c.min_intensity || 0)) setTimeout(() => o.onCue({ ...c, tier: tier(i) }), c.t * dur); });
       },
       lookAt(x, y) { gaze = x == null ? null : [x, y]; },
+      get pose() { return out; },
       stop() { root.cancelAnimationFrame(raf); },
     };
   }
-  const api = { character, poseAt, dials, tier, EASE };
+  const api = { character, poseAt, dials, tier, EASE, decay: AliveDecay };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.AliveDNA = api;
 })(typeof window !== 'undefined' ? window : globalThis);

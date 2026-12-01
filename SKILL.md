@@ -3,7 +3,7 @@ name: alive-animation
 description: Use for any animation or motion work - characters, mascots, app UI and micro-interactions, website motion and scroll effects, game animation (2D, 3D, procedural), motion graphics and video, film shorts, VFX, kinetic type, animated charts, AI-generated video, AR/VR - or whenever motion looks stiff, choppy, mechanical or lifeless. Gives studio principles, numbers, tools and measurable checks.
 license: MIT
 metadata:
-  version: 1.3.0
+  version: 1.4.0
   author: Everycraft (MIT)
 ---
 
@@ -56,6 +56,10 @@ Read the core rules above, then open the guide for the job:
 | Hand off and ship: platform-ready motion spec, Lottie slimming + lint, reduced-motion audit and variant | `references/handoff-and-shipping.md`, `tools/motion_spec.py`, `tools/lottie_slim.py`, `tools/reduce_motion.py` |
 | Draw well and check it (silhouette, 40 px, value, palette, plastic look); one animation in 10 styles with each style's motion rule | `references/art/drawing.md`, `tools/art_qc.py`, `references/styles.md`, `tools/stylize.py` |
 | Inbetween drawn frames (4-frame strip -> 8 or 12) | `tools/inbetween.py` |
+| Feet that stay planted (two-bone IK on legs with knees) | `tools/ik.py` |
+| A character that picks its own next move: motion matching over the DNA library, by intent and intensity, with pop-free switches (Python and live JS) | `tools/dna_match.py`, `engine/matcher.js` |
+| Act a motion out on camera and put it on your rig | `tools/pose_video.py`, `references/bridges.md` |
+| Optional big local models (pose, text-to-motion, hard inbetweens, inpainting, depth) | `references/bridges.md` |
 | Animate a still photo: move an object, loop water/smoke, breathe, camera parallax | `references/animate-a-photo.md`, `tools/animate_photo.py` |
 | What's new in research and what people complain about | `references/research-2026.md`, `references/pain-points.md` |
 | Ready-made effects (burst, ring, confetti, flood, wings, sparks, smoke, foxfire, charge) and sound/haptics | `engine/fx.js`, `tools/sfx.py`, `references/pipeline.md` |
